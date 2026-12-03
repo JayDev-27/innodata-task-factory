@@ -22,11 +22,11 @@
       "feature_total": 3,
       "regression_passed": 123,
       "regression_failed": 0,
-      "regression_total": 2,
+      "regression_total": 123,
       "duration_sec": 22.54,
       "success": true,
-      "log_location": "/Users/mahipatni/Antigravity/innodata-task-factory/results/harbor/datetime-bounds/nop/2026-11-26__01-16-45/datetime-bounds__3qrRRqs",
-      "trial_uri": "file:///Users/mahipatni/Antigravity/innodata-task-factory/results/harbor/datetime-bounds/nop/2026-11-26__01-16-45/datetime-bounds__3qrRRqs",
+      "log_location": "harbor/datetime-bounds/nop/2026-11-26__01-16-45/datetime-bounds__3qrRRqs",
+      "trial_uri": "harbor/datetime-bounds/nop/2026-11-26__01-16-45/datetime-bounds__3qrRRqs",
       "error_message": null
     },
     {
@@ -42,11 +42,11 @@
       "feature_total": 3,
       "regression_passed": 123,
       "regression_failed": 0,
-      "regression_total": 2,
+      "regression_total": 123,
       "duration_sec": 21.5,
       "success": true,
-      "log_location": "/Users/mahipatni/Antigravity/innodata-task-factory/results/harbor/datetime-bounds/oracle/2026-11-26__17-04-19/datetime-bounds__8LaJSYQ",
-      "trial_uri": "file:///Users/mahipatni/Antigravity/innodata-task-factory/results/harbor/datetime-bounds/oracle/2026-11-26__17-04-19/datetime-bounds__8LaJSYQ",
+      "log_location": "harbor/datetime-bounds/oracle/2026-11-26__17-04-19/datetime-bounds__8LaJSYQ",
+      "trial_uri": "harbor/datetime-bounds/oracle/2026-11-26__17-04-19/datetime-bounds__8LaJSYQ",
       "error_message": null
     },
     {
@@ -62,11 +62,11 @@
       "feature_total": 3,
       "regression_passed": 4,
       "regression_failed": 0,
-      "regression_total": 3,
+      "regression_total": 4,
       "duration_sec": 21.19,
       "success": true,
-      "log_location": "/Users/mahipatni/Antigravity/innodata-task-factory/results/harbor/envvar-delimiter/nop/2026-11-26__01-17-31/envvar-delimiter__abnXJzk",
-      "trial_uri": "file:///Users/mahipatni/Antigravity/innodata-task-factory/results/harbor/envvar-delimiter/nop/2026-11-26__01-17-31/envvar-delimiter__abnXJzk",
+      "log_location": "harbor/envvar-delimiter/nop/2026-11-26__01-17-31/envvar-delimiter__abnXJzk",
+      "trial_uri": "harbor/envvar-delimiter/nop/2026-11-26__01-17-31/envvar-delimiter__abnXJzk",
       "error_message": null
     },
     {
@@ -82,11 +82,11 @@
       "feature_total": 3,
       "regression_passed": 4,
       "regression_failed": 0,
-      "regression_total": 3,
+      "regression_total": 4,
       "duration_sec": 21.87,
       "success": true,
-      "log_location": "/Users/mahipatni/Antigravity/innodata-task-factory/results/harbor/envvar-delimiter/oracle/2026-11-26__01-17-55/envvar-delimiter__vX72hVx",
-      "trial_uri": "file:///Users/mahipatni/Antigravity/innodata-task-factory/results/harbor/envvar-delimiter/oracle/2026-11-26__01-17-55/envvar-delimiter__vX72hVx",
+      "log_location": "harbor/envvar-delimiter/oracle/2026-11-26__01-17-55/envvar-delimiter__vX72hVx",
+      "trial_uri": "harbor/envvar-delimiter/oracle/2026-11-26__01-17-55/envvar-delimiter__vX72hVx",
       "error_message": null
     },
     {
@@ -105,8 +105,8 @@
       "regression_total": 3,
       "duration_sec": 20.94,
       "success": true,
-      "log_location": "/Users/mahipatni/Antigravity/innodata-task-factory/results/harbor/exclusive-options/nop/2026-11-26__01-18-20/exclusive-options__S6SixCM",
-      "trial_uri": "file:///Users/mahipatni/Antigravity/innodata-task-factory/results/harbor/exclusive-options/nop/2026-11-26__01-18-20/exclusive-options__S6SixCM",
+      "log_location": "harbor/exclusive-options/nop/2026-11-26__01-18-20/exclusive-options__S6SixCM",
+      "trial_uri": "harbor/exclusive-options/nop/2026-11-26__01-18-20/exclusive-options__S6SixCM",
       "error_message": null
     },
     {
@@ -125,8 +125,8 @@
       "regression_total": 3,
       "duration_sec": 21.53,
       "success": true,
-      "log_location": "/Users/mahipatni/Antigravity/innodata-task-factory/results/harbor/exclusive-options/oracle/2026-11-26__17-05-44/exclusive-options__oHtzitt",
-      "trial_uri": "file:///Users/mahipatni/Antigravity/innodata-task-factory/results/harbor/exclusive-options/oracle/2026-11-26__17-05-44/exclusive-options__oHtzitt",
+      "log_location": "harbor/exclusive-options/oracle/2026-11-26__17-05-44/exclusive-options__oHtzitt",
+      "trial_uri": "harbor/exclusive-options/oracle/2026-11-26__17-05-44/exclusive-options__oHtzitt",
       "error_message": null
     },
     {
@@ -142,11 +142,11 @@
       "feature_total": 3,
       "regression_passed": 33,
       "regression_failed": 0,
-      "regression_total": 3,
+      "regression_total": 33,
       "duration_sec": 20.97,
       "success": true,
-      "log_location": "/Users/mahipatni/Antigravity/innodata-task-factory/results/harbor/key-value-type/nop/2026-11-26__17-06-06/key-value-type__6PM3dMG",
-      "trial_uri": "file:///Users/mahipatni/Antigravity/innodata-task-factory/results/harbor/key-value-type/nop/2026-11-26__17-06-06/key-value-type__6PM3dMG",
+      "log_location": "harbor/key-value-type/nop/2026-11-26__17-06-06/key-value-type__6PM3dMG",
+      "trial_uri": "harbor/key-value-type/nop/2026-11-26__17-06-06/key-value-type__6PM3dMG",
       "error_message": null
     },
     {
@@ -162,11 +162,11 @@
       "feature_total": 3,
       "regression_passed": 33,
       "regression_failed": 0,
-      "regression_total": 3,
+      "regression_total": 33,
       "duration_sec": 21.35,
       "success": true,
-      "log_location": "/Users/mahipatni/Antigravity/innodata-task-factory/results/harbor/key-value-type/oracle/2026-11-26__01-19-37/key-value-type__3fuf832",
-      "trial_uri": "file:///Users/mahipatni/Antigravity/innodata-task-factory/results/harbor/key-value-type/oracle/2026-11-26__01-19-37/key-value-type__3fuf832",
+      "log_location": "harbor/key-value-type/oracle/2026-11-26__01-19-37/key-value-type__3fuf832",
+      "trial_uri": "harbor/key-value-type/oracle/2026-11-26__01-19-37/key-value-type__3fuf832",
       "error_message": null
     },
     {
@@ -185,8 +185,8 @@
       "regression_total": 3,
       "duration_sec": 21.15,
       "success": true,
-      "log_location": "/Users/mahipatni/Antigravity/innodata-task-factory/results/harbor/option-help-sections/nop/2026-11-26__17-06-48/option-help-sections__HwcdKXh",
-      "trial_uri": "file:///Users/mahipatni/Antigravity/innodata-task-factory/results/harbor/option-help-sections/nop/2026-11-26__17-06-48/option-help-sections__HwcdKXh",
+      "log_location": "harbor/option-help-sections/nop/2026-11-26__17-06-48/option-help-sections__HwcdKXh",
+      "trial_uri": "harbor/option-help-sections/nop/2026-11-26__17-06-48/option-help-sections__HwcdKXh",
       "error_message": null
     },
     {
@@ -205,8 +205,8 @@
       "regression_total": 3,
       "duration_sec": 21.39,
       "success": true,
-      "log_location": "/Users/mahipatni/Antigravity/innodata-task-factory/results/harbor/option-help-sections/oracle/2026-11-26__17-07-09/option-help-sections__kaVr9VR",
-      "trial_uri": "file:///Users/mahipatni/Antigravity/innodata-task-factory/results/harbor/option-help-sections/oracle/2026-11-26__17-07-09/option-help-sections__kaVr9VR",
+      "log_location": "harbor/option-help-sections/oracle/2026-11-26__17-07-09/option-help-sections__kaVr9VR",
+      "trial_uri": "harbor/option-help-sections/oracle/2026-11-26__17-07-09/option-help-sections__kaVr9VR",
       "error_message": null
     }
   ],
@@ -219,7 +219,7 @@
     "regression_passed": 123,
     "regression_failed": 0,
     "breakage_detected": true,
-    "logs": "/Users/mahipatni/Antigravity/innodata-task-factory/results/broken_check/broken_run/datetime-bounds_oracle.log",
+    "logs": "broken_check/broken_run/datetime-bounds_oracle.log",
     "verdict": "PASS (Breakage accurately detected by verifier)"
   }
 }

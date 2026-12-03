@@ -8,16 +8,15 @@ Captures stdout, stderr, execution duration, and structured results.
 
 from __future__ import annotations
 
-import json
-import os
 import subprocess
 import sys
 import time
 import tomllib
-import xml.etree.ElementTree as ET
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
+
+from validation_system.runners.harbor_runner import read_junit_counts
 
 
 @dataclass
@@ -69,12 +68,8 @@ class TestRunner:
         logs_dir = logs_dir.resolve()
         logs_dir.mkdir(parents=True, exist_ok=True)
 
-        metadata = self.load_task_metadata(task_dir)
         task_name = task_dir.name
         expected_reward = 0.0 if run_type == "nop" else 1.0
-
-        features_spec = json.loads((task_dir / "tests/fail_to_pass.json").read_text())
-        regressions_spec = json.loads((task_dir / "tests/pass_to_pass.json").read_text())
 
         start_time = time.time()
         verifier_script = task_dir / "tests/verify.py"
@@ -102,21 +97,8 @@ class TestRunner:
         reward_file = logs_dir / "reward.txt"
         reward = float(reward_file.read_text().strip()) if reward_file.is_file() else None
 
-        # Parse XML reports for detailed counts
-        reg_passed = reg_failed = 0
-        feat_passed = feat_failed = 0
-
-        reg_xml = logs_dir / "regressions.xml"
-        if reg_xml.is_file():
-            cases = ET.parse(reg_xml).findall(".//testcase")
-            reg_passed = sum(len(c) == 0 for c in cases)
-            reg_failed = sum(c.find("failure") is not None for c in cases)
-
-        feat_xml = logs_dir / "features.xml"
-        if feat_xml.is_file():
-            cases = ET.parse(feat_xml).findall(".//testcase")
-            feat_passed = sum(len(c) == 0 for c in cases)
-            feat_failed = sum(c.find("failure") is not None for c in cases)
+        reg_passed, reg_failed, reg_total = read_junit_counts(logs_dir / "regressions.xml")
+        feat_passed, feat_failed, feat_total = read_junit_counts(logs_dir / "features.xml")
 
         success = proc.returncode == 0 and reward == expected_reward
 
@@ -127,10 +109,10 @@ class TestRunner:
             expected_reward=expected_reward,
             feature_passed=feat_passed,
             feature_failed=feat_failed,
-            feature_total=len(features_spec),
+            feature_total=feat_total,
             regression_passed=reg_passed,
             regression_failed=reg_failed,
-            regression_total=len(regressions_spec),
+            regression_total=reg_total,
             duration_sec=duration,
             success=success,
             log_path=str(log_file),

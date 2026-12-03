@@ -5,3 +5,5 @@ regenerated/
 local-evidence/
 harbor-evidence/
 evidence/*/
+
+.validation-output/

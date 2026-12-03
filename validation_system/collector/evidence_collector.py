@@ -42,12 +42,25 @@ class EvidenceCollector:
         self.export_csv()
         self.export_markdown()
 
+    def export_row(self, run: HarborRunResult) -> dict[str, Any]:
+        row = asdict(run)
+        row["log_location"] = self.relative_path(run.log_location)
+        if run.trial_uri and run.trial_uri.startswith("file:"):
+            row["trial_uri"] = row["log_location"]
+        return row
+
+    def relative_path(self, value: str) -> str:
+        return Path(value).resolve().relative_to(self.results_dir).as_posix()
+
     def export_json(self) -> Path:
         json_path = self.results_dir / "summary.json"
+        broken = dict(self.broken_check_info)
+        if broken.get("logs"):
+            broken["logs"] = self.relative_path(broken["logs"])
         data = {
             "baseline": self.baseline_info,
-            "harbor_runs": [asdict(r) for r in self.harbor_runs],
-            "broken_reference_check": self.broken_check_info,
+            "harbor_runs": [self.export_row(r) for r in self.harbor_runs],
+            "broken_reference_check": broken,
         }
         json_path.write_text(json.dumps(data, indent=2) + "\n")
         return json_path
@@ -73,10 +86,10 @@ class EvidenceCollector:
             "log_location",
         ]
         with csv_path.open("w", newline="") as f:
-            writer = csv.DictWriter(f, fieldnames=headers)
+            writer = csv.DictWriter(f, fieldnames=headers, lineterminator="\n")
             writer.writeheader()
             for r in self.harbor_runs:
-                row = asdict(r)
+                row = self.export_row(r)
                 filtered_row = {h: row.get(h, "") for h in headers}
                 writer.writerow(filtered_row)
         return csv_path
@@ -88,34 +101,34 @@ class EvidenceCollector:
             status_icon = "PASS" if r.success else "FAIL"
             feat_str = f"{r.feature_passed}/{r.feature_total}"
             reg_str = f"{r.regression_passed}/{r.regression_total}"
+            log = self.relative_path(r.log_location)
             rows.append(
                 f"| `{r.task_id}` | `{r.run_type}` | {r.agent} | {feat_str} | {reg_str} | "
-                f"**{r.reward}** (exp: {r.expected_reward}) | {r.duration_sec}s | **{status_icon}** |"
+                f"**{r.reward}** (exp: {r.expected_reward}) | {r.duration_sec}s | [{status_icon}]({log}) |"
             )
 
         table_body = "\n".join(rows)
 
         content = f"""# Innodata AI Hackathon — Validation & Infrastructure Report
 
-## Executive Summary
-This document records the official validation evidence for five independent Harbor coding tasks
-generated from Click 8.5.1 (commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`).
+## Trial evidence
+Results for {len(self.harbor_runs)} recorded Harbor trials. See each row for the verifier
+outputs and the result file.
 
-All evaluations were executed using **Harbor 0.25.0** inside reproducible **Docker** environments
-with strict network isolation (`network_mode = "no-network"`).
+The trials use **Harbor 0.25.0** and Docker. The task configuration disables runtime networking.
 
 ---
 
 ## 1. Baseline Verification
 - **Target Repository:** `https://github.com/pallets/click.git`
 - **Pinned Commit:** `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` (Click 8.5.1)
-- **Local macOS Run:** {self.baseline_info.get("local_passed", 2433)} passed, {self.baseline_info.get("local_skipped", 25)} skipped, 1 xfailed (0 failures)
-- **Docker Debian Run:** {self.baseline_info.get("docker_passed", 2434)} passed, {self.baseline_info.get("docker_skipped", 24)} skipped, 1 xfailed (0 failures)
+- **Local macOS Run:** {self.baseline_info.get("local_passed", "unrecorded")} passed, {self.baseline_info.get("local_skipped", "unrecorded")} skipped, {self.baseline_info.get("local_xfailed", "unrecorded")} xfailed
+- **Docker Debian Run:** {self.baseline_info.get("docker_passed", "unrecorded")} passed, {self.baseline_info.get("docker_skipped", "unrecorded")} skipped, {self.baseline_info.get("docker_xfailed", "unrecorded")} xfailed
 - **Key Finding:** Installing `less` inside minimal Debian `python:3.12-slim-bookworm` is required for Click's pager tests (`test_echo_via_pager.py`).
 
 ---
 
-## 2. Harbor Validation Matrix (10 Runs)
+## 2. Harbor validation matrix
 
 | Task ID | Run Type | Agent | Features Passed | Regressions Passed | Reward | Duration | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |

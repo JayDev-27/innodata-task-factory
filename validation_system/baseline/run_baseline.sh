@@ -4,11 +4,10 @@ set -euo pipefail
 # Determine script directory
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
-LOGS_DIR="${PROJECT_ROOT}/results/baseline"
+LOGS_DIR="${RESULTS_DIR:-${PROJECT_ROOT}/results}/baseline"
 
 mkdir -p "${LOGS_DIR}"
 
-export DOCKER_HOST="unix://${HOME}/.colima/default/docker.sock"
 
 IMAGE_NAME="click-baseline:8.5.1"
 LOG_FILE="${LOGS_DIR}/docker_baseline.log"

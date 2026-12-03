@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import re
 from pathlib import Path
 
 # Add project root to sys.path
@@ -55,16 +56,13 @@ def main() -> int:
     harbor_runner = HarborRunner(harbor_executable=harbor_bin)
     evidence_collector = EvidenceCollector(results_dir=args.results_dir)
 
-    # Set baseline info
-    evidence_collector.set_baseline({
-        "target": "Click 8.5.1 (commit cf19179e8e2fd54c601378cec9e0d21bb12b6fb1)",
-        "local_passed": 2433,
-        "local_skipped": 25,
-        "local_xfailed": 1,
-        "docker_passed": 2434,
-        "docker_skipped": 24,
-        "docker_xfailed": 1,
-    })
+    baseline = {}
+    for platform in ("local", "docker"):
+        source = args.results_dir / "baseline" / f"{platform}_baseline.log"
+        if source.is_file():
+            for count, status in re.findall(r"(\d+) (passed|skipped|xfailed)", source.read_text()):
+                baseline[f"{platform}_{status}"] = int(count)
+    evidence_collector.set_baseline(baseline)
 
     # Discover tasks
     available_tasks = sorted(p for p in args.tasks_dir.iterdir() if p.is_dir() and (p / "task.toml").is_file())
@@ -72,6 +70,10 @@ def main() -> int:
         tasks_to_run = [p for p in available_tasks if p.name in args.selected_tasks]
     else:
         tasks_to_run = available_tasks
+
+    missing = set(args.selected_tasks or ()) - {path.name for path in tasks_to_run}
+    if not tasks_to_run or missing:
+        parser.error(f"No matching task packages for: {', '.join(sorted(missing)) or args.tasks_dir}")
 
     print("=" * 80)
     print(f"Starting Harbor Validation Suite across {len(tasks_to_run)} tasks (Total: {len(tasks_to_run) * 2} runs)")
@@ -126,7 +128,7 @@ def main() -> int:
     print(f"  -> CSV Report:  {args.results_dir / 'summary.csv'}")
     print(f"  -> Markdown:    {args.results_dir / 'validation_report.md'}")
 
-    return 0 if all_passed else 1
+    return 0 if all_passed and broken_res["breakage_detected"] else 1
 
 
 if __name__ == "__main__":

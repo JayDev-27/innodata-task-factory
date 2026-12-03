@@ -9,8 +9,6 @@ This proves that our acceptance tests are non-vacuous (they don't simply pass ev
 
 from __future__ import annotations
 
-import json
-import shutil
 import tempfile
 from pathlib import Path
 from typing import Any, Dict
@@ -45,29 +43,12 @@ class BrokenReferenceChecker:
             patch_file = task_dir / "solution/reference.patch"
             self.solution_runner.apply_patch(checkout, patch_file)
 
-            # Introduce deliberate bug:
-            # In datetime-bounds, the feature adds min/max bounds checking.
-            # In src/click/types.py, change 'self.min and value < self.min' to '<='
             types_file = checkout / "src/click/types.py"
-            original_code = types_file.read_text()
-
-            # Target the min bounds check
-            if "if self.min is not None and value < self.min:" in original_code:
-                broken_code = original_code.replace(
-                    "if self.min is not None and value < self.min:",
-                    "if self.min is not None and value <= self.min:",
-                )
-            elif "value < self.min" in original_code:
-                broken_code = original_code.replace("value < self.min", "value <= self.min")
-            else:
-                # Fallback: break DateTime.convert return
-                broken_code = original_code.replace(
-                    "return value",
-                    "return None",
-                    1,
-                )
-
-            types_file.write_text(broken_code)
+            source = types_file.read_text()
+            exact_bound = "value < self.min_value"
+            if source.count(exact_bound) != 1:
+                raise ValueError("Cannot find the unique DateTime minimum comparison.")
+            types_file.write_text(source.replace(exact_bound, "value <= self.min_value"))
 
             # Execute verifier on the broken code
             result: TestResult = self.test_runner.run_tests_with_verifier(
@@ -78,7 +59,13 @@ class BrokenReferenceChecker:
             )
 
             # The tests must fail or reward must decrease below 1.0!
-            detected = (result.reward is not None and result.reward < 1.0) or (result.feature_failed > 0)
+            detected = (
+                result.reward is not None
+                and result.reward < 1.0
+                and result.feature_failed > 0
+                and result.regression_passed > 0
+                and result.regression_failed == 0
+            )
 
             return {
                 "task": task_name,

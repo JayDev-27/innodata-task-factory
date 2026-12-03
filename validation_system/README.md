@@ -1,60 +1,27 @@
-# Innodata AI Hackathon — Validation & Infrastructure Pipeline
+# Validation workflow
 
-This directory contains the modular validation system for evaluating five independent Harbor coding tasks generated from Click 8.5.1 (`cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`).
+The runner checks the five generated tasks against Click 8.5.1 at commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`. Harbor 0.25.0 uses the configured Docker context. If your engine requires a custom socket, set `DOCKER_HOST` in your shell before running the scripts.
 
----
+## Run the matrix
 
-## Architecture Overview
+Install Git and `uv`, start Docker with Compose and Buildx, and complete the [root quick start](../README.md#quick-start). Run from the factory directory.
 
-```text
-validation_system/
-├── baseline/
-│   ├── Dockerfile         # Dockerfile to build & test original Click 8.5.1 baseline
-│   └── run_baseline.sh    # Executes original 2,433 Click tests in container
-├── runners/
-│   ├── solution_runner.py # Manages isolated Git checkouts and patch applications
-│   ├── test_runner.py     # Executes task verifier and parses feature/regression XML
-│   ├── harbor_runner.py   # Orchestrates Harbor 0.25.0 NOP & Oracle container trials
-│   └── broken_check.py    # Injects deliberate bug to test non-vacuousness
-├── collector/
-│   └── evidence_collector.py # Gathers metrics into JSON, CSV, and Markdown
-└── scripts/
-    ├── setup_env.sh       # One-click environment setup (uv, venv, Harbor 0.25.0)
-    ├── build_baseline.sh  # Runs baseline verification
-    ├── validate_all.py    # Python orchestrator
-    └── validate_all.sh    # Single-command execution of all 10 Harbor runs
-```
-
----
-
-## Quick Start / Reproducibility
-
-### 1. Prerequisites
-- macOS (Apple Silicon or Intel) or Linux
-- Docker Engine running (via Colima or Docker Desktop)
-- `uv` installed (`brew install uv`)
-
-### 2. Setup Environment
-```bash
+```sh
 ./validation_system/scripts/setup_env.sh
+RESULTS_DIR="$PWD/.validation-output" ./validation_system/scripts/build_baseline.sh
+./validation_system/scripts/validate_all.sh \
+  --click-repo ../click-8.5.1 \
+  --tasks-dir regenerated \
+  --results-dir .validation-output
 ```
 
-### 3. Run Baseline Verification
-```bash
-./validation_system/scripts/build_baseline.sh
-```
-Target: **2,434 passed, 24 skipped, 1 xfailed** inside Docker Debian container.
+The baseline builds a Debian image with the pinned Click source, locked test dependencies, and the `less` pager needed by the full suite. The task trials use their own bundled Dockerfiles. Each invocation writes to a fresh Harbor job directory. The date-bounds mutation check uses a throwaway checkout.
 
-### 4. Run Full Validation Suite (10 Harbor Runs + Broken Check)
-```bash
-./validation_system/scripts/validate_all.sh
-```
+## Read the results
 
----
+- [Validation report](../results/validation_report.md) links each row to its Harbor trial record.
+- [JSON summary](../results/summary.json) and [CSV summary](../results/summary.csv) contain executed JUnit case counts, rewards, durations, and paths relative to `results/`.
+- [Harbor output](../results/harbor/) contains trial results, reward files, and verifier logs.
+- [Baseline logs](../results/baseline/) and [mutation results](../results/broken_check/) preserve the original run evidence.
 
-## Results & Evidence
-All artifacts, metrics, and logs are automatically exported to `results/`:
-- `results/summary.json`: Complete machine-readable summary.
-- `results/summary.csv`: Tabular spreadsheet data for presentation and grading.
-- `results/validation_report.md`: Formatted markdown summary report.
-- `results/harbor/`: Full trial trajectories, verifier XMLs, and logs for each run.
+A healthy `nop` trial has all feature tests fail and all selected regression tests pass. The `oracle` trial applies the reference patch and passes both suites. The runner checks the expected reward, completed trial record, and JUnit outcomes before marking either case as passing.

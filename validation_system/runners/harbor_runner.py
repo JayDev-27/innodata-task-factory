@@ -11,13 +11,14 @@ Requirements:
 from __future__ import annotations
 
 import json
-import os
 import subprocess
 import time
+import tempfile
+import tomllib
 import xml.etree.ElementTree as ET
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Optional
 
 
 @dataclass
@@ -45,13 +46,8 @@ class HarborRunResult:
 class HarborRunner:
     """Manages execution and evidence extraction for Harbor tasks."""
 
-    def __init__(
-        self,
-        harbor_executable: Path,
-        docker_host: str = "unix:///Users/mahipatni/.colima/default/docker.sock",
-    ):
+    def __init__(self, harbor_executable: Path):
         self.harbor_executable = harbor_executable.resolve()
-        self.docker_host = docker_host
         if not self.harbor_executable.is_file():
             raise FileNotFoundError(f"Harbor executable not found at {self.harbor_executable}")
 
@@ -66,11 +62,12 @@ class HarborRunner:
         task_name = task_dir.name
         output_dir = output_dir.resolve()
         output_dir.mkdir(parents=True, exist_ok=True)
+        job_root = Path(tempfile.mkdtemp(prefix="run-", dir=output_dir))
+        config = tomllib.loads((task_dir / "task.toml").read_text())
+        base_commit = config["metadata"]["base_commit"]
 
         expected_reward = 0.0 if agent == "nop" else 1.0
-        env = dict(os.environ, DOCKER_HOST=self.docker_host)
-
-        start_time = time.time()
+        start_time = time.monotonic()
         proc = subprocess.run(
             [
                 str(self.harbor_executable),
@@ -82,27 +79,21 @@ class HarborRunner:
                 "-k",
                 "1",
                 "-o",
-                str(output_dir),
-                "--no-delete",
+                str(job_root),
                 "-y",
             ],
-            env=env,
             capture_output=True,
             text=True,
         )
-        duration = round(time.time() - start_time, 2)
+        duration = round(time.monotonic() - start_time, 2)
 
-        # Locate the trial directory
-        # Harbor creates output_dir/<timestamp>/<task-name>__<hash>/
-        trial_dirs = list(output_dir.glob("*/*__*"))
-        if not trial_dirs:
-            # Fallback: look for any trial folder
-            trial_dirs = list(output_dir.glob("*__*"))
+        (job_root / "command.log").write_text(proc.stdout + proc.stderr)
+        trial_dirs = sorted(job_root.glob(f"*/{task_name}__*"))
 
-        if not trial_dirs:
+        if len(trial_dirs) != 1:
             return HarborRunResult(
                 task_id=task_name,
-                base_commit="cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+                base_commit=base_commit,
                 run_type=agent,
                 harbor_version="0.25.0",
                 agent=agent,
@@ -116,54 +107,39 @@ class HarborRunner:
                 regression_total=0,
                 duration_sec=duration,
                 success=False,
-                log_location=str(output_dir),
-                error_message=f"No trial directory created. Stderr: {proc.stderr[:300]}",
+                log_location=str(job_root),
+                error_message=f"Expected one new trial, found {len(trial_dirs)}. See command.log.",
             )
 
-        trial_dir = trial_dirs[-1]
+        trial_dir = trial_dirs[0]
         verifier_dir = trial_dir / "verifier"
 
         # Read reward
         reward_file = verifier_dir / "reward.txt"
         reward = float(reward_file.read_text().strip()) if reward_file.is_file() else None
 
-        # Parse test manifests
-        features_json = task_dir / "tests/fail_to_pass.json"
-        regressions_json = task_dir / "tests/pass_to_pass.json"
-        feature_total = len(json.loads(features_json.read_text())) if features_json.is_file() else 0
-        regression_total = len(json.loads(regressions_json.read_text())) if regressions_json.is_file() else 0
-
-        # Parse XML counts
-        reg_passed = reg_failed = 0
-        feat_passed = feat_failed = 0
-
-        reg_xml = verifier_dir / "regressions.xml"
-        if reg_xml.is_file():
-            cases = ET.parse(reg_xml).findall(".//testcase")
-            reg_passed = sum(len(c) == 0 for c in cases)
-            reg_failed = sum(c.find("failure") is not None for c in cases)
-
-        feat_xml = verifier_dir / "features.xml"
-        if feat_xml.is_file():
-            cases = ET.parse(feat_xml).findall(".//testcase")
-            feat_passed = sum(len(c) == 0 for c in cases)
-            feat_failed = sum(c.find("failure") is not None for c in cases)
-
-        # Parse result.json
-        trial_uri = None
-        result_json = trial_dir / "result.json"
-        if result_json.is_file():
-            try:
-                data = json.loads(result_json.read_text())
-                trial_uri = data.get("trial_uri")
-            except Exception:
-                pass
-
-        success = (proc.returncode == 0) and (reward == expected_reward) and (reg_failed == 0)
+        expected_features = len(json.loads((task_dir / "tests/fail_to_pass.json").read_text()))
+        feat_passed, feat_failed, feature_total = read_junit_counts(verifier_dir / "features.xml")
+        reg_passed, reg_failed, regression_total = read_junit_counts(
+            verifier_dir / "regressions.xml"
+        )
+        result_file = trial_dir / "result.json"
+        result = json.loads(result_file.read_text()) if result_file.is_file() else {}
+        wanted_features = expected_features if agent == "oracle" else 0
+        success = (
+            proc.returncode == 0
+            and bool(result)
+            and not result.get("exception_info")
+            and reward == expected_reward
+            and feature_total == expected_features > 0
+            and feat_passed == wanted_features
+            and feat_passed + feat_failed == feature_total
+            and reg_passed == regression_total > 0
+        )
 
         return HarborRunResult(
             task_id=task_name,
-            base_commit="cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+            base_commit=base_commit,
             run_type=agent,
             harbor_version="0.25.0",
             agent=agent,
@@ -178,6 +154,20 @@ class HarborRunner:
             duration_sec=duration,
             success=success,
             log_location=str(trial_dir),
-            trial_uri=trial_uri,
-            error_message=None if success else f"Exit code {proc.returncode}, Reward {reward} != {expected_reward}",
+            trial_uri=result.get("trial_uri"),
+            error_message=None if success else (
+                f"Trial did not meet the acceptance checks (exit {proc.returncode}, reward {reward})."
+            ),
         )
+
+
+def read_junit_counts(report: Path) -> tuple[int, int, int]:
+    if not report.is_file():
+        return 0, 0, 0
+    cases = ET.parse(report).findall(".//testcase")
+    passed = sum(
+        all(case.find(tag) is None for tag in ("failure", "error", "skipped"))
+        for case in cases
+    )
+    failed = sum(case.find("failure") is not None or case.find("error") is not None for case in cases)
+    return passed, failed, len(cases)
