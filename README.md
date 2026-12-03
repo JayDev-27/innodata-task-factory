@@ -1,6 +1,10 @@
 <div align="center">
 
-<img src="assets/hero.png" alt="Coding Task Factory by Timedivers. Five tasks, ten expected Harbor results, and rewards from 0.0 to 1.0." width="100%">
+<img src="assets/project-logo.png" alt="Coding Task Factory logo" width="96" height="96">
+
+<h1>Coding Task Factory</h1>
+
+Generate five Harbor coding tasks from one pinned Click checkout.
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-167787)](https://www.python.org/)
 [![Harbor 0.25.0](https://img.shields.io/badge/Harbor-0.25.0-167787)](https://pypi.org/project/harbor/0.25.0/)
@@ -13,10 +17,15 @@
 
 ## See the factory run
 
+<details>
+<summary><strong>Watch the 10-second CLI preview</strong></summary>
+
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/factory-preview.png">
   <img src="assets/factory-demo.gif" alt="Actual generator output producing the datetime bounds, environment variable delimiter, option help sections, key-value type, and exclusive options packages." width="100%">
 </picture>
+
+</details>
 
 A single command turns a clean Click checkout into five standalone coding benchmarks. Each bundle contains the agent-facing feature brief, a reference patch, a reproducible Docker environment, and feature and regression checks.
 
@@ -100,8 +109,21 @@ The factory verifies the clean checkout and full Git SHA before reading source a
 
 The prototype uses five curated behavior recipes. Extending the benchmark means adding a recipe with its source edits and acceptance cases. The factory and validation require no model credentials. Sarvam Bulbul v4 Flash provides the demo voiceover.
 
-## Team and licensing
-
-**Timedivers** built this prototype for the Coding Task Factory track of the Innodata AI Hackathon. [JayDev-27](https://github.com/JayDev-27) developed the generator and task recipes. [Arxana04](https://github.com/Arxana04) built the validation infrastructure and recorded the Docker evidence.
+## License
 
 The project uses the [BSD 3-Clause License](LICENSE). Click’s source appears in the reference patch context. The repository includes [its original license and copyright notice](licenses/Click-BSD-3-Clause.txt).
+
+## Team Timedivers
+
+<img src="assets/timedivers-logo.png" alt="Timedivers team logo" width="72" height="72">
+
+Timedivers built this prototype for the Coding Task Factory track of the Innodata AI Hackathon.
+
+### Contributors
+
+| Contributor | Work |
+| --- | --- |
+| <img src="https://github.com/JayDev-27.png?size=96" alt="" width="36" height="36"> [**JayDev-27**](https://github.com/JayDev-27) | Generator CLI, Click task recipes, and submission materials |
+| <img src="https://github.com/Arxana04.png?size=96" alt="" width="36" height="36"> [**Arxana04**](https://github.com/Arxana04) | Docker and Harbor validation, regression checks, and trial evidence |
+
+[View GitHub contributors](https://github.com/JayDev-27/innodata-task-factory/graphs/contributors)
