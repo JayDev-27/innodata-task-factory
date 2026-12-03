@@ -109,10 +109,6 @@ The factory verifies the clean checkout and full Git SHA before reading source a
 
 The prototype uses five curated behavior recipes. Extending the benchmark means adding a recipe with its source edits and acceptance cases. The factory and validation require no model credentials. Sarvam Bulbul v4 Flash provides the demo voiceover.
 
-## License
-
-The project uses the [BSD 3-Clause License](LICENSE). Click’s source appears in the reference patch context. The repository includes [its original license and copyright notice](licenses/Click-BSD-3-Clause.txt).
-
 ## Team Timedivers
 
 <img src="assets/timedivers-logo.png" alt="Timedivers team logo" width="72" height="72">
@@ -127,3 +123,7 @@ Timedivers built this prototype for the Coding Task Factory track of the Innodat
 | <img src="https://github.com/Arxana04.png?size=96" alt="" width="36" height="36"> [**Arxana04**](https://github.com/Arxana04) | Docker and Harbor validation, regression checks, and trial evidence |
 
 [View GitHub contributors](https://github.com/JayDev-27/innodata-task-factory/graphs/contributors)
+
+## License
+
+The project uses the [BSD 3-Clause License](LICENSE). Click’s source appears in the reference patch context. The repository includes [its original license and copyright notice](licenses/Click-BSD-3-Clause.txt).
